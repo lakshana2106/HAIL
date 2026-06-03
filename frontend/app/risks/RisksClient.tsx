@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
   CartesianGrid,
   ResponsiveContainer,
@@ -114,7 +115,11 @@ export default function RisksClient({
     <main className="min-h-screen px-5 py-6 text-white lg:px-10">
       <div className="mx-auto max-w-7xl space-y-8">
         
-        {/* RISK HEADER */}
+        <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+           <Link href="/dashboard" className="hover:text-teal-400 transition">Command Center</Link>
+           <span>/</span>
+           <span className="text-slate-300">Risk Intelligence</span>
+        </div>
         <header className="rounded-[32px] border border-white/10 bg-white/5 p-8 shadow-soft backdrop-blur-xl">
            <div className="flex items-center gap-3 text-red-400 mb-2">
              <ShieldAlert className="h-6 w-6" />

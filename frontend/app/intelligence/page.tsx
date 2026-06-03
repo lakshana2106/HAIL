@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import Link from 'next/link';
 import { SectionCard } from '@/components/SectionCard';
-import { Newspaper, Building2, ShieldAlert, MessageSquare, Search, Filter } from 'lucide-react';
+import { Newspaper, Building2, ShieldAlert, MessageSquare, Search, Filter, Clock, ChevronRight } from 'lucide-react';
 
 type FeedItem = {
   id: string;
@@ -36,6 +37,13 @@ export default function IntelligenceFeedPage() {
   return (
     <main className="min-h-screen px-5 py-6 text-white lg:px-10">
       <div className="mx-auto max-w-7xl space-y-6">
+        
+        <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+           <Link href="/dashboard" className="hover:text-teal-400 transition">Command Center</Link>
+           <span>/</span>
+           <span className="text-slate-300">Intelligence Feed</span>
+        </div>
+
         <header className="rounded-[32px] border border-white/10 bg-white/5 p-8 shadow-soft backdrop-blur-xl">
           <p className="command-header mb-2">Market Data Stream</p>
           <h1 className="text-4xl font-semibold tracking-tight">Intelligence Feed</h1>
@@ -87,9 +95,12 @@ export default function IntelligenceFeedPage() {
                 <p className="text-sm text-slate-400 leading-relaxed">{item.summary}</p>
               </div>
               <div className="flex items-center justify-between mt-2 pt-4 border-t border-white/5">
-                <span className="text-[10px] font-bold text-slate-500 uppercase">{item.time}</span>
-                <button className="text-[10px] font-bold text-teal-400 hover:text-teal-300 uppercase tracking-widest">
-                  View Detailed Analysis
+                <div className="flex items-center gap-2 text-[10px] font-bold text-slate-500 uppercase">
+                  <Clock className="h-3 w-3" />
+                  <span>{item.time}</span>
+                </div>
+                <button className="flex items-center gap-1 text-[10px] font-bold text-teal-400 hover:text-teal-300 uppercase tracking-widest group/btn">
+                  Analyze <ChevronRight className="h-3 w-3 group-hover/btn:translate-x-1 transition-transform" />
                 </button>
               </div>
             </div>

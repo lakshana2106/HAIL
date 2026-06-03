@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { apiGet } from '@/lib/api';
 import { MetricCard } from '@/components/MetricCard';
 import { SectionCard } from '@/components/SectionCard';
@@ -13,9 +14,9 @@ type IntelligenceSignal = {
 
 const mockStoryline: IntelligenceSignal[] = [
   { time: '10:05 AM', text: 'RBI issued new KYC circular for digital wallets', type: 'Regulatory' },
-  { time: '10:07 AM', text: 'Competitor Agent detected HDFC response strategy', type: 'Competitor' },
-  { time: '10:09 AM', text: 'Risk Agent generated CRITICAL Compliance Alert', type: 'Risk' },
-  { time: '10:11 AM', text: 'Forecast Agent predicts 12% rise in compliance costs', type: 'Forecast' },
+  { time: '10:07 AM', text: 'Agents detected significant HDFC competitive response', type: 'Competitor' },
+  { time: '10:09 AM', text: 'Critical Risk Alert generated: Compliance exposure High', type: 'Risk' },
+  { time: '10:11 AM', text: 'Forecast calibrated: Bullish outlook with volatility risk', type: 'Forecast' },
 ];
 
 export default async function DashboardPage() {
@@ -63,30 +64,38 @@ export default async function DashboardPage() {
 
         {/* 1. EXECUTIVE SUMMARY SECTION */}
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          <SectionCard title="Critical Alerts" eyebrow="Immediate Action" className="justify-center border-red-500/10">
-            <div className="flex items-end gap-3">
-              <span className="executive-value text-red-400">{summary.alerts}</span>
-              <span className="text-xs text-slate-400 pb-2 uppercase tracking-widest font-bold">Active</span>
-            </div>
-          </SectionCard>
-          <SectionCard title="Risk Score" eyebrow="Deterministic V2" className="justify-center">
-            <div className="flex items-end gap-3">
-              <span className="executive-value text-amber-400">{summary.score}</span>
-              <span className="text-xs text-slate-400 pb-2 uppercase tracking-widest font-bold">CRITICAL</span>
-            </div>
-          </SectionCard>
-          <SectionCard title="Forecast Outlook" eyebrow="Predictive Engine" className="justify-center">
-            <div className="flex items-end gap-3">
-              <span className="executive-value text-teal-300">{summary.outlook}</span>
-              <span className="text-xs text-slate-400 pb-2 uppercase tracking-widest font-bold">Negative</span>
-            </div>
-          </SectionCard>
-          <SectionCard title="Opportunities" eyebrow="Strategic Value" className="justify-center">
-            <div className="flex items-end gap-3">
-              <span className="executive-value text-blue-400">{summary.opportunities}</span>
-              <span className="text-xs text-slate-400 pb-2 uppercase tracking-widest font-bold">Detected</span>
-            </div>
-          </SectionCard>
+          <Link href="/risks" className="group">
+            <SectionCard title="Critical Alerts" eyebrow="Immediate Action" className="justify-center border-red-500/10 group-hover:border-red-500/30 transition-all">
+              <div className="flex items-end gap-3">
+                <span className="executive-value text-red-400">{summary.alerts}</span>
+                <span className="text-xs text-slate-400 pb-2 uppercase tracking-widest font-bold">Active</span>
+              </div>
+            </SectionCard>
+          </Link>
+          <Link href="/risks" className="group">
+            <SectionCard title="Risk Score" eyebrow="Deterministic V2" className="justify-center group-hover:border-amber-500/30 transition-all">
+              <div className="flex items-end gap-3">
+                <span className="executive-value text-amber-400">{summary.score}</span>
+                <span className="text-xs text-slate-400 pb-2 uppercase tracking-widest font-bold">CRITICAL</span>
+              </div>
+            </SectionCard>
+          </Link>
+          <Link href="/forecast" className="group">
+            <SectionCard title="Forecast Outlook" eyebrow="Predictive Engine" className="justify-center group-hover:border-teal-500/30 transition-all">
+              <div className="flex items-end gap-3">
+                <span className="executive-value text-teal-300">{summary.outlook}</span>
+                <span className="text-xs text-slate-400 pb-2 uppercase tracking-widest font-bold">Negative</span>
+              </div>
+            </SectionCard>
+          </Link>
+          <Link href="/intelligence" className="group">
+            <SectionCard title="Opportunities" eyebrow="Strategic Value" className="justify-center group-hover:border-blue-500/30 transition-all">
+              <div className="flex items-end gap-3">
+                <span className="executive-value text-blue-400">{summary.opportunities}</span>
+                <span className="text-xs text-slate-400 pb-2 uppercase tracking-widest font-bold">Detected</span>
+              </div>
+            </SectionCard>
+          </Link>
         </div>
 
         {/* 2. LIVE INTELLIGENCE STORYLINE */}
@@ -119,43 +128,41 @@ export default async function DashboardPage() {
         {/* 4. STRATEGIC RECOMMENDATIONS (HITL) */}
         <SectionCard title="Priority Strategic Actions" eyebrow="Human-in-the-Loop Validation">
           <div className="grid gap-6 md:grid-cols-2">
-            <div className="glass-panel p-6 border-teal-500/20 bg-teal-500/5">
-              <div className="flex justify-between items-start mb-4">
-                <span className="impact-badge-high">High Urgency</span>
-                <span className="text-xs font-bold text-teal-400">94% CONF</span>
+            <Link href="/approvals" className="group">
+              <div className="glass-panel p-6 border-teal-500/20 bg-teal-500/5 group-hover:border-teal-500/40 transition-all h-full">
+                <div className="flex justify-between items-start mb-4">
+                  <span className="impact-badge-high">High Urgency</span>
+                  <span className="text-xs font-bold text-teal-400">94% CONF</span>
+                </div>
+                <h4 className="text-base font-semibold text-white mb-2">Automate KYC Workflow Updates</h4>
+                <p className="text-sm text-slate-300 leading-relaxed mb-6">
+                  Directly address RBI's 2026 guidelines by implementing agent-verified digital verification pipelines.
+                </p>
+                <div className="flex gap-3">
+                  <div className="flex-1 rounded-xl bg-teal-500 py-3 text-xs font-bold text-slate-950 hover:bg-teal-400 transition flex items-center justify-center gap-2">
+                    <CheckCircle2 className="h-4 w-4" /> REVIEW IN APPROVALS
+                  </div>
+                </div>
               </div>
-              <h4 className="text-base font-semibold text-white mb-2">Automate KYC Workflow Updates</h4>
-              <p className="text-sm text-slate-300 leading-relaxed mb-6">
-                Directly address RBI's 2026 guidelines by implementing agent-verified digital verification pipelines.
-              </p>
-              <div className="flex gap-3">
-                <button className="flex-1 rounded-xl bg-teal-500 py-3 text-xs font-bold text-slate-950 hover:bg-teal-400 transition flex items-center justify-center gap-2">
-                  <CheckCircle2 className="h-4 w-4" /> APPROVE ACTION
-                </button>
-                <button className="rounded-xl border border-white/10 bg-white/5 px-6 py-3 text-xs font-bold text-slate-300 hover:bg-white/10">
-                  REJECT
-                </button>
-              </div>
-            </div>
+            </Link>
             
-            <div className="glass-panel p-6 border-white/5">
-              <div className="flex justify-between items-start mb-4">
-                <span className="impact-badge-medium">Opportunity</span>
-                <span className="text-xs font-bold text-slate-400">81% CONF</span>
+            <Link href="/approvals" className="group">
+              <div className="glass-panel p-6 border-white/5 group-hover:border-white/20 transition-all h-full">
+                <div className="flex justify-between items-start mb-4">
+                  <span className="impact-badge-medium">Opportunity</span>
+                  <span className="text-xs font-bold text-slate-400">81% CONF</span>
+                </div>
+                <h4 className="text-base font-semibold text-white mb-2">Expansion into MSME Credit</h4>
+                <p className="text-sm text-slate-300 leading-relaxed mb-6">
+                  Competitors currently show 14% lag in small-ticket digital lending. Recommend aggressive expansion.
+                </p>
+                <div className="flex gap-3">
+                  <div className="flex-1 rounded-xl bg-white/10 py-3 text-xs font-bold text-white hover:bg-white/20 transition flex items-center justify-center gap-2">
+                    VIEW DETAILS
+                  </div>
+                </div>
               </div>
-              <h4 className="text-base font-semibold text-white mb-2">Expansion into MSME Credit</h4>
-              <p className="text-sm text-slate-300 leading-relaxed mb-6">
-                Competitors currently show 14% lag in small-ticket digital lending. Recommend aggressive expansion.
-              </p>
-              <div className="flex gap-3">
-                <button className="flex-1 rounded-xl bg-white/10 py-3 text-xs font-bold text-white hover:bg-white/20 transition">
-                  REQUEST DEEP-DIVE
-                </button>
-                <button className="rounded-xl border border-white/10 bg-white/5 px-6 py-3 text-xs font-bold text-slate-300">
-                  DISMISS
-                </button>
-              </div>
-            </div>
+            </Link>
           </div>
         </SectionCard>
 

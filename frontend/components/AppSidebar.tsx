@@ -1,149 +1,202 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronLeft, Menu, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  LayoutDashboard, 
+  Bell, 
+  ShieldAlert, 
+  Users, 
+  Newspaper, 
+  Heart, 
+  TrendingUp, 
+  BookOpen, 
+  FileText, 
+  Settings, 
+  LogOut, 
+  ChevronLeft,
+  ChevronRight,
+  Circle
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { useUIStore } from '@/context/UIStore';
 
-type NavItem = { label: string; href: string };
+type Status = 'running' | 'processing' | 'alert' | 'idle';
 
-const navItems: NavItem[] = [
-  { label: 'Dashboard', href: '/dashboard' },
-  { label: 'Copilot', href: '/copilot' },
-  { label: 'Intelligence Feed', href: '/intelligence' },
-  { label: 'Risk Center', href: '/risks' },
-  { label: 'Forecast Center', href: '/forecast' },
-  { label: 'Approvals', href: '/approvals' },
-  { label: 'Reports', href: '/reports' },
+interface NavItem {
+  label: string;
+  href: string;
+  icon: React.ElementType;
+  badge?: number;
+  status?: Status;
+}
+
+interface NavGroup {
+  title: string;
+  items: NavItem[];
+}
+
+const navGroups: NavGroup[] = [
+  {
+    title: 'Overview',
+    items: [
+      { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+      { label: 'Live Alerts', href: '/risks', icon: Bell, badge: 3 },
+    ]
+  },
+  {
+    title: 'Intelligence',
+    items: [
+      { label: 'Regulatory', href: '/regulations', icon: ShieldAlert, status: 'running' },
+      { label: 'Competitor', href: '/competitors', icon: Users, status: 'processing' },
+      { label: 'News Feed', href: '/news', icon: Newspaper, status: 'idle' },
+      { label: 'Sentiment', href: '/sentiment', icon: Heart, status: 'alert' },
+      { label: 'Trends', href: '/trends', icon: TrendingUp, status: 'running' },
+    ]
+  },
+  {
+    title: 'Tools',
+    items: [
+      { label: 'Knowledge Q&A', href: '/chat', icon: BookOpen },
+      { label: 'Report Generator', href: '/reports', icon: FileText },
+      { label: 'Settings', href: '/settings', icon: Settings },
+    ]
+  }
 ];
 
-function cx(...classes: Array<string | false | undefined | null>) {
-  return classes.filter(Boolean).join(' ');
-}
+const statusColors: Record<Status, string> = {
+  running: 'text-success',
+  processing: 'text-warning',
+  alert: 'text-danger',
+  idle: 'text-text-muted',
+};
 
 export function AppSidebar() {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  const activeHref = useMemo(() => {
-    // Exact match first
-    const exact = navItems.find((i) => i.href === pathname);
-    if (exact) return exact.href;
-
-    // Fallback for nested routes
-    const best = navItems.find((i) => pathname.startsWith(i.href));
-    return best?.href;
-  }, [pathname]);
+  const { sidebarCollapsed, toggleSidebar } = useUIStore();
 
   return (
-    <>
-      {/* Mobile top bar */}
-      <div className="sticky top-0 z-40 flex items-center gap-2 border-b border-white/10 bg-[#07111f]/80 px-4 py-3 backdrop-blur lg:hidden">
-        <button
-          aria-label="Open menu"
-          className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 p-2 text-slate-200"
-          onClick={() => setMobileOpen(true)}
-        >
-          <Menu className="h-5 w-5" />
-        </button>
-        <div className="text-sm font-semibold text-white">MarketMind</div>
+    <motion.aside
+      initial={false}
+      animate={{ width: sidebarCollapsed ? 56 : 220 }}
+      transition={{ duration: 0.2, ease: 'easeOut' }}
+      className="relative flex h-full flex-col border-r border-border bg-surface overflow-hidden"
+    >
+      {/* Brand */}
+      <div className="flex h-[56px] items-center px-4 border-b border-border">
+        <div className="flex items-center gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand text-white shadow-sm">
+            <ShieldAlert size={18} />
+          </div>
+          {!sidebarCollapsed && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex flex-col"
+            >
+              <span className="text-body font-semibold text-text-primary leading-none">MarketMind AI</span>
+              <span className="text-[9px] font-medium text-text-muted uppercase tracking-widest mt-1">v2.0 Beta</span>
+            </motion.div>
+          )}
+        </div>
       </div>
 
-      {/* Mobile drawer */}
-      {mobileOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/60" onClick={() => setMobileOpen(false)} />
-          <aside className="absolute left-0 top-0 h-full w-[320px] border-r border-white/10 bg-[#07111f] p-4 backdrop-blur-xl">
-            <div className="flex items-center justify-between">
-              <div className="text-sm font-semibold text-white">MarketMind</div>
-              <button
-                aria-label="Close menu"
-                className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 p-2 text-slate-200"
-                onClick={() => setMobileOpen(false)}
+      {/* Nav */}
+      <div className="flex-1 overflow-y-auto overflow-x-hidden py-4 scrollbar-hide">
+        {navGroups.map((group, groupIdx) => (
+          <div key={group.title} className={cn("mb-6", groupIdx === 0 && "mt-0")}>
+            {!sidebarCollapsed && (
+              <motion.h3
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="px-4 text-label text-text-muted tracking-label mb-2"
               >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <nav className="mt-6 flex flex-col gap-1">
-              {navItems.map((item) => {
-                const active = activeHref === item.href;
+                {group.title}
+              </motion.h3>
+            )}
+            <div className="space-y-1">
+              {group.items.map((item) => {
+                const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={cx(
-                      'rounded-2xl border px-3 py-2 text-sm transition-colors',
-                      active
-                        ? 'border-white/15 bg-white/10 text-white'
-                        : 'border-transparent text-slate-200 hover:border-white/10 hover:bg-white/5'
+                    className={cn(
+                      "group relative flex h-10 items-center gap-3 px-4 transition-all duration-150",
+                      isActive ? "bg-brand-fill text-brand border-l-2 border-brand" : "text-text-secondary hover:bg-bg hover:text-text-primary"
                     )}
                   >
-                    {item.label}
+                    <item.icon size={18} className={cn("shrink-0", isActive ? "text-brand" : "text-text-secondary group-hover:text-text-primary")} />
+                    {!sidebarCollapsed && (
+                      <motion.span
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="text-body font-medium whitespace-nowrap"
+                      >
+                        {item.label}
+                      </motion.span>
+                    )}
+                    
+                    {/* Status/Badge */}
+                    {!sidebarCollapsed ? (
+                      <div className="ml-auto flex items-center gap-2">
+                        {item.badge && (
+                          <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white">
+                            {item.badge}
+                          </span>
+                        )}
+                        {item.status && (
+                          <Circle className={cn("h-1.5 w-1.5 fill-current", statusColors[item.status])} />
+                        )}
+                      </div>
+                    ) : (
+                      item.badge && (
+                        <div className="absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-danger px-1 text-[8px] font-bold text-white">
+                          {item.badge}
+                        </div>
+                      )
+                    )}
                   </Link>
                 );
               })}
-            </nav>
-
-            <div className="mt-6 rounded-3xl border border-white/10 bg-white/5 p-4">
-              <div className="text-xs uppercase tracking-[0.25em] text-slate-400">User</div>
-              <div className="mt-2 text-sm font-semibold text-white">Analyst</div>
-              <div className="mt-1 text-xs text-slate-300">risk@marketmind.ai</div>
             </div>
-          </aside>
-        </div>
-      ) : null}
-
-      {/* Desktop sidebar */}
-      <aside className="hidden lg:flex lg:w-[280px] lg:flex-col lg:rounded-[32px] lg:border lg:border-white/10 lg:bg-white/5 lg:p-3 lg:shadow-soft lg:backdrop-blur-xl">
-        <div className="flex items-center justify-between rounded-[24px] border border-white/10 bg-[#07111f]/30 p-3">
-          <div className="flex items-center gap-2">
-            <div className="h-9 w-9 rounded-2xl bg-gradient-to-br from-teal-500/25 to-cyan-500/10 border border-teal-400/20" />
-            {!collapsed ? <div className="text-sm font-semibold text-white">MarketMind</div> : null}
           </div>
-          <button
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            onClick={() => setCollapsed((v) => !v)}
-            className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 p-2 text-slate-200"
-          >
-            <ChevronLeft className={cx('h-4 w-4 transition-transform', collapsed ? 'rotate-180' : 'rotate-0')} />
-          </button>
-        </div>
+        ))}
+      </div>
 
-        <nav className="mt-3 flex flex-col gap-1">
-          {navItems.map((item) => {
-            const active = activeHref === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cx(
-                  'group flex items-center gap-3 rounded-[24px] border px-3 py-2 transition-colors',
-                  active
-                    ? 'border-white/15 bg-white/10 text-white'
-                    : 'border-transparent text-slate-200 hover:border-white/10 hover:bg-white/5'
-                )}
-              >
-                <span className="h-2 w-2 rounded-full bg-teal-300/80 opacity-0 transition-opacity group-hover:opacity-100" />
-                {!collapsed ? <span className="text-sm">{item.label}</span> : null}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="mt-auto rounded-[28px] border border-white/10 bg-white/5 p-4">
-          <div className="text-xs uppercase tracking-[0.25em] text-slate-400">User</div>
-          <div className={cx('mt-2 text-sm font-semibold text-white', collapsed ? 'hidden' : 'block')}>
-            Analyst
+      {/* Footer / User */}
+      <div className="mt-auto border-t border-border p-4 bg-bg">
+        <div className="flex items-center gap-3">
+          <div className="h-8 w-8 shrink-0 rounded-full bg-surface border border-border flex items-center justify-center text-label font-bold text-text-secondary">
+            JD
           </div>
-          <div className={cx('mt-1 text-xs text-slate-300', collapsed ? 'hidden' : 'block')}>
-            risk@marketmind.ai
-          </div>
+          {!sidebarCollapsed && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex flex-col min-w-0"
+            >
+              <span className="text-body font-medium text-text-primary truncate">Analyst</span>
+              <span className="text-secondary text-text-muted truncate leading-tight">Chief Strategy</span>
+            </motion.div>
+          )}
+          {!sidebarCollapsed && (
+             <button className="ml-auto p-1.5 text-text-secondary hover:text-danger rounded-md hover:bg-danger-fill transition-colors">
+               <LogOut size={16} />
+             </button>
+          )}
         </div>
-      </aside>
-    </>
+      </div>
+
+      {/* Collapse Toggle */}
+      <button
+        onClick={toggleSidebar}
+        className="absolute -right-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-bg text-text-muted shadow-sm hover:text-text-primary transition-colors z-50"
+      >
+        {sidebarCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+      </button>
+    </motion.aside>
   );
 }
-
