@@ -6,7 +6,6 @@ Create Date: 2026-06-03
 """
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects.postgresql import UUID
 
 revision = '0004_news_intelligence'
 down_revision = '0003_competitor_intelligence'
@@ -32,8 +31,8 @@ def upgrade():
 
     op.create_table(
         'news_entities',
-        sa.Column('id', UUID(as_uuid=True), primary_key=True),
-        sa.Column('article_id', UUID(as_uuid=True), sa.ForeignKey('news_articles.id', ondelete='CASCADE'), nullable=False),
+        sa.Column('id', sa.String(36), primary_key=True),
+        sa.Column('article_id', sa.String(36), sa.ForeignKey('news_articles.id', ondelete='CASCADE'), nullable=False),
         sa.Column('entity_name', sa.String(256), nullable=False),
         sa.Column('entity_type', sa.String(64), nullable=False),
     )
@@ -42,8 +41,8 @@ def upgrade():
 
     op.create_table(
         'news_events',
-        sa.Column('id', UUID(as_uuid=True), primary_key=True),
-        sa.Column('article_id', UUID(as_uuid=True), sa.ForeignKey('news_articles.id', ondelete='CASCADE'), nullable=False),
+        sa.Column('id', sa.String(36), primary_key=True),
+        sa.Column('article_id', sa.String(36), sa.ForeignKey('news_articles.id', ondelete='CASCADE'), nullable=False),
         sa.Column('event_type', sa.String(128), nullable=False),
         sa.Column('title', sa.String(1024), nullable=False),
         sa.Column('summary', sa.Text(), nullable=True),

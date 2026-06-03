@@ -6,7 +6,7 @@ Create Date: 2026-06-03
 """
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy import JSON as JSONB, String as UUID
 
 revision = '0005_sentiment_intelligence'
 down_revision = '0004_news_intelligence'
@@ -27,8 +27,8 @@ def upgrade():
 
     op.create_table(
         'review_sentiments',
-        sa.Column('id', UUID(as_uuid=True), primary_key=True),
-        sa.Column('review_id', UUID(as_uuid=True), sa.ForeignKey('customer_reviews.id', ondelete='CASCADE'), nullable=False, unique=True),
+        sa.Column('id', sa.String(36), primary_key=True),
+        sa.Column('review_id', sa.String(36), sa.ForeignKey('customer_reviews.id', ondelete='CASCADE'), nullable=False, unique=True),
         sa.Column('sentiment', sa.String(32), nullable=False),
         sa.Column('confidence_score', sa.Float(), nullable=True),
         sa.Column('detected_topics', JSONB, nullable=True),
@@ -39,7 +39,7 @@ def upgrade():
 
     op.create_table(
         'sentiment_insights',
-        sa.Column('id', UUID(as_uuid=True), primary_key=True),
+        sa.Column('id', sa.String(36), primary_key=True),
         sa.Column('company_name', sa.String(256), nullable=False),
         sa.Column('summary', sa.Text(), nullable=True),
         sa.Column('overall_sentiment', sa.String(32), nullable=True),

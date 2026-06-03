@@ -6,7 +6,7 @@ from typing import AsyncGenerator
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
 
-DATABASE_URL = os.getenv('DATABASE_URL', 'postgresql+asyncpg://postgres:postgres@localhost:5432/marketmind')
+DATABASE_URL = os.getenv('DATABASE_URL', 'sqlite+aiosqlite:///./marketmind_v5.db')
 
 engine = create_async_engine(DATABASE_URL, future=True, echo=False)
 

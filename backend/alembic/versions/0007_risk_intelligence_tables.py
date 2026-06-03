@@ -7,7 +7,6 @@ Create Date: 2026-06-02
 
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects.postgresql import UUID
 
 revision = '0007_risk_intelligence_tables'
 down_revision = '0006_trend_intelligence'
@@ -18,7 +17,7 @@ depends_on = None
 def upgrade():
     op.create_table(
         'risk_signals',
-        sa.Column('id', UUID(as_uuid=True), primary_key=True),
+        sa.Column('id', sa.String(36), primary_key=True),
         sa.Column('source_type', sa.String(length=64), nullable=False),
         sa.Column('source_id', sa.String(length=256), nullable=True),
         sa.Column('signal_text', sa.Text(), nullable=False),

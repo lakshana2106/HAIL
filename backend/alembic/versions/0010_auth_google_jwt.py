@@ -21,7 +21,7 @@ def upgrade():
         batch_op.add_column(sa.Column('google_id', sa.String(length=255), nullable=True))
         batch_op.add_column(sa.Column('role', sa.String(length=50), nullable=False, server_default='Analyst'))
         batch_op.add_column(sa.Column('last_login_at', sa.DateTime(), nullable=True))
-        batch_op.add_column(sa.Column('is_active', sa.Boolean(), nullable=False, server_default=sa.text('true')))
+        batch_op.add_column(sa.Column('is_active', sa.Boolean(), nullable=False, server_default=sa.text('1')))
 
         # Unique constraint on google_id (Postgres allows multiple NULLs with UNIQUE).
         batch_op.create_unique_constraint('uq_users_google_id', ['google_id'])

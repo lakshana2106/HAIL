@@ -7,7 +7,7 @@ Create Date: 2026-06-02
 
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy import JSON as JSONB, String as UUID
 
 revision = '0009_workflow_runs'
 down_revision = '0008_executive_report_intelligence'
@@ -18,12 +18,12 @@ depends_on = None
 def upgrade():
     op.create_table(
         'workflow_runs',
-        sa.Column('id', UUID(as_uuid=True), primary_key=True),
+        sa.Column('id', sa.String(36), primary_key=True),
         sa.Column('started_at', sa.DateTime(), nullable=False, server_default=sa.func.now()),
         sa.Column('completed_at', sa.DateTime(), nullable=True),
         sa.Column('status', sa.String(length=40), nullable=False, server_default='running'),
-        sa.Column('execution_log', JSONB(), nullable=False, server_default=sa.text("'[]'::jsonb")),
-        sa.Column('generated_report_id', UUID(as_uuid=True), nullable=True),
+        sa.Column('execution_log', JSONB(), nullable=False, server_default=sa.text("'[]'")),
+        sa.Column('generated_report_id', sa.String(36), nullable=True),
         sa.Column('created_at', sa.DateTime(), nullable=False, server_default=sa.func.now()),
     )
 

@@ -12,7 +12,7 @@ from backend.models.document import Base
 class ExecutiveReport(Base):
     __tablename__ = 'executive_reports'
 
-    id = Column(PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id = Column(PG_UUID(36), primary_key=True, default=uuid.uuid4)
 
     title = Column(String(1024), nullable=False)
     report_type = Column(String(80), nullable=False, default='Executive')

@@ -4,12 +4,50 @@
 
 :root {
   --bg: #07111f;
-  --panel: rgba(10, 19, 35, 0.78);
-  --panel-border: rgba(255, 255, 255, 0.12);
+  --panel: rgba(10, 19, 35, 0.7);
+  --panel-border: rgba(255, 255, 255, 0.08);
   --text: #e5eef9;
   --muted: #91a4bf;
-  --accent: #0ea5a5;
+  --accent: #14b8a6;
   --accent-2: #f59e0b;
+}
+
+@layer components {
+  .glass-card {
+    @apply rounded-[32px] border border-white/10 bg-white/5 shadow-soft backdrop-blur-xl transition-all duration-300;
+  }
+  
+  .glass-panel {
+    @apply rounded-2xl border border-white/5 bg-slate-900/40 backdrop-blur-md;
+  }
+
+  .glass-input {
+    @apply rounded-2xl border border-white/10 bg-slate-950/30 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-300/40;
+  }
+
+  .accent-gradient {
+    @apply bg-gradient-to-br from-teal-400 to-cyan-500 bg-clip-text text-transparent;
+  }
+
+  .command-header {
+    @apply text-xs uppercase tracking-[0.4em] text-teal-200/60 font-medium;
+  }
+
+  .executive-value {
+    @apply text-4xl font-semibold tracking-tighter text-white;
+  }
+
+  .impact-badge-high {
+    @apply rounded-full bg-red-500/20 border border-red-500/30 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-red-300;
+  }
+
+  .impact-badge-medium {
+    @apply rounded-full bg-amber-500/20 border border-amber-500/30 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-300;
+  }
+
+  .impact-badge-low {
+    @apply rounded-full bg-teal-500/20 border border-teal-500/30 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-teal-300;
+  }
 }
 
 * {
@@ -25,9 +63,11 @@ body {
   min-height: 100vh;
   color: var(--text);
   background:
-    radial-gradient(circle at top left, rgba(14, 165, 165, 0.18), transparent 30%),
-    radial-gradient(circle at top right, rgba(245, 158, 11, 0.15), transparent 28%),
+    radial-gradient(circle at 10% 10%, rgba(20, 184, 166, 0.15), transparent 40%),
+    radial-gradient(circle at 90% 10%, rgba(245, 158, 11, 0.1), transparent 40%),
+    radial-gradient(circle at 50% 90%, rgba(99, 102, 241, 0.08), transparent 40%),
     linear-gradient(180deg, #07111f 0%, #0b1426 55%, #09101d 100%);
+  background-attachment: fixed;
 }
 
 a {

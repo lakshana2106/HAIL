@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 from sqlalchemy import Column, String, DateTime, Text, Float, ForeignKey, Index
-from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy import JSON as JSONB, String as UUID
 from sqlalchemy.orm import relationship
 
 from backend.models.document import Base
@@ -18,7 +18,7 @@ class CustomerReview(Base):
         {'extend_existing': True},
     )
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id = Column(String(36), primary_key=True, default=uuid.uuid4)
     company_name = Column(String(256), nullable=False)
     source = Column(String(64), nullable=False)          # Google Play | App Store | CSV | Manual
     rating = Column(Float, nullable=True)
@@ -37,8 +37,8 @@ class ReviewSentiment(Base):
         Index('ix_sent_label', 'sentiment'),
     )
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    review_id = Column(UUID(as_uuid=True), ForeignKey('customer_reviews.id', ondelete='CASCADE'), nullable=False, unique=True)
+    id = Column(String(36), primary_key=True, default=uuid.uuid4)
+    review_id = Column(String(36), ForeignKey('customer_reviews.id', ondelete='CASCADE'), nullable=False, unique=True)
     sentiment = Column(String(32), nullable=False)        # positive | neutral | negative
     confidence_score = Column(Float, nullable=True)       # 0.0 – 1.0
     detected_topics = Column(JSONB, nullable=True)        # ["UPI", "Mobile App", ...]
@@ -54,7 +54,7 @@ class SentimentInsight(Base):
         Index('ix_insight_generated', 'generated_at'),
     )
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id = Column(String(36), primary_key=True, default=uuid.uuid4)
     company_name = Column(String(256), nullable=False)
     summary = Column(Text, nullable=True)
     overall_sentiment = Column(String(32), nullable=True)

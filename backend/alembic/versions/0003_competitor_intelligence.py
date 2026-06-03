@@ -6,7 +6,7 @@ Create Date: 2026-06-03
 """
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy import JSON as JSONB, String as UUID
 
 revision = '0003_competitor_intelligence'
 down_revision = '0002_regulatory_analysis'
@@ -24,8 +24,8 @@ def upgrade():
 
     op.create_table(
         'competitor_products',
-        sa.Column('id', UUID(as_uuid=True), primary_key=True),
-        sa.Column('competitor_id', UUID(as_uuid=True), sa.ForeignKey('competitors.id', ondelete='CASCADE'), nullable=False),
+        sa.Column('id', sa.String(36), primary_key=True),
+        sa.Column('competitor_id', sa.String(36), sa.ForeignKey('competitors.id', ondelete='CASCADE'), nullable=False),
         sa.Column('product_name', sa.String(512), nullable=False),
         sa.Column('category', sa.String(256), nullable=True),
         sa.Column('interest_rate', sa.Float(), nullable=True),
@@ -37,8 +37,8 @@ def upgrade():
 
     op.create_table(
         'competitor_events',
-        sa.Column('id', UUID(as_uuid=True), primary_key=True),
-        sa.Column('competitor_id', UUID(as_uuid=True), sa.ForeignKey('competitors.id', ondelete='CASCADE'), nullable=False),
+        sa.Column('id', sa.String(36), primary_key=True),
+        sa.Column('competitor_id', sa.String(36), sa.ForeignKey('competitors.id', ondelete='CASCADE'), nullable=False),
         sa.Column('event_type', sa.String(128), nullable=False),
         sa.Column('title', sa.String(1024), nullable=False),
         sa.Column('description', sa.Text(), nullable=True),

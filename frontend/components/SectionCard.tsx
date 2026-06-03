@@ -1,18 +1,24 @@
-import type { ReactNode } from 'react';
+import React from 'react';
 
-type Props = {
+type SectionCardProps = {
   title: string;
   eyebrow?: string;
-  children: ReactNode;
+  children: React.ReactNode;
   className?: string;
+  action?: React.ReactNode;
 };
 
-export function SectionCard({ title, eyebrow, children, className = '' }: Props) {
+export function SectionCard({ title, eyebrow, children, className = '', action }: SectionCardProps) {
   return (
-    <section className={`rounded-[28px] border border-white/10 bg-white/5 p-6 shadow-soft backdrop-blur-xl ${className}`}>
-      {eyebrow ? <p className="text-xs uppercase tracking-[0.3em] text-teal-200/80">{eyebrow}</p> : null}
-      <h2 className="mt-2 text-xl font-semibold text-white">{title}</h2>
-      <div className="mt-5">{children}</div>
+    <section className={`glass-card p-6 flex flex-col ${className}`}>
+      <div className="flex items-start justify-between mb-6">
+        <div>
+          {eyebrow && <p className="command-header mb-2">{eyebrow}</p>}
+          <h3 className="text-lg font-semibold text-white tracking-tight">{title}</h3>
+        </div>
+        {action && <div className="shrink-0">{action}</div>}
+      </div>
+      <div className="flex-1">{children}</div>
     </section>
   );
 }

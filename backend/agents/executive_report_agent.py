@@ -8,18 +8,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.services.executive_report_service import collect_report_signals
 from backend.services.report_generation_service import generate_executive_report_with_gemini
 
+from backend.models.recommendation import AgentRecommendation
+
 logger = logging.getLogger(__name__)
 
 
 class ExecutiveReportAgent:
-    """Executive Report Agent (LangGraph-compatible).
-
-    Methods:
-      - run(): full pipeline
-      - collect_signals(): gather live DB data
-      - generate_report(): Gemini synthesis
-      - generate_recommendations(): embedded in report synthesis (kept for API parity)
-    """
+    """Executive Report Agent (LangGraph-compatible)."""
 
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
@@ -34,7 +29,20 @@ class ExecutiveReportAgent:
             include_opportunities=include_opportunities,
             include_recommendations=include_recommendations,
         )
-        # generate_recommendations kept for future orchestration
+        
+        # AI 2.0 Feature: Human-in-the-Loop
+        # Automatically propose a top-level recommendation for approval based on the summary
+        if report_payload.get('executive_summary'):
+            summary = report_payload.get('executive_summary')
+            rec_text = f"Based on the latest analysis: {summary[:250]}... Propose a comprehensive risk mitigation strategy."
+            rec = AgentRecommendation(
+                agent_source='Executive Agent',
+                recommendation_text=rec_text,
+                status='pending'
+            )
+            self.db.add(rec)
+            await self.db.commit()
+            
         return {
             'signals_used': signals,
             'report_payload': report_payload,

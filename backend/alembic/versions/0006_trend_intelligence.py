@@ -6,7 +6,7 @@ Create Date: 2026-06-03
 """
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy import JSON as JSONB, String as UUID
 
 revision = '0006_trend_intelligence'
 down_revision = '0005_sentiment_intelligence'
@@ -35,8 +35,8 @@ def upgrade():
 
     op.create_table(
         'trend_signals',
-        sa.Column('id',            UUID(as_uuid=True), primary_key=True),
-        sa.Column('trend_id',      UUID(as_uuid=True), nullable=False),
+        sa.Column('id',            sa.String(36), primary_key=True),
+        sa.Column('trend_id',      sa.String(36), nullable=False),
         sa.Column('source_type',   sa.String(64),  nullable=False),
         sa.Column('source_id',     sa.String(256), nullable=True),
         sa.Column('signal_text',   sa.Text(),      nullable=False),

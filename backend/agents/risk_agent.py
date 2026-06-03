@@ -154,3 +154,21 @@ class RiskAgent:
     async def generate_recommendations(self) -> Dict[str, Any]:
         return {'status': 'generated_in_analysis_service'}
 
+
+# ─── Legacy functions (keep for main.py backward compatibility) ───────────────
+
+from backend.data.sample_data import RISK_ALERTS
+
+
+def list_risks() -> List[Dict[str, Any]]:
+    return RISK_ALERTS
+
+
+def detect_risk(text: str) -> Dict[str, Any]:
+    t = text.lower()
+    if any(k in t for k in ['rbi', 'compliance', 'regulation']):
+        return {'risk_type': 'Compliance', 'severity': 'High'}
+    if any(k in t for k in ['competitor', 'launch']):
+        return {'risk_type': 'Competitor', 'severity': 'Medium'}
+    return {'risk_type': 'Market', 'severity': 'Low'}
+

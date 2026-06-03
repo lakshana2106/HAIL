@@ -43,6 +43,61 @@ app.add_middleware(
 )
 
 
+# Public routes
+app.include_router(auth_router, prefix='/api')
+
+# Protected intelligence routes
+from backend.api.rag_routes import router as rag_router
+from backend.api.copilot_routes import router as copilot_router
+from backend.api.recommendation_routes import router as recommendation_router
+from backend.services.alert_service import AlertService
+
+app.include_router(rag_router, prefix='/api')
+app.include_router(copilot_router, prefix='/api')
+app.include_router(recommendation_router, prefix='/api')
+app.include_router(regulatory_router, prefix='/api')
+app.include_router(competitor_router, prefix='/api')
+app.include_router(news_router, prefix='/api')
+app.include_router(sentiment_router, prefix='/api')
+app.include_router(trend_router, prefix='/api')
+app.include_router(risk_router, prefix='/api')
+from backend.api.executive_report_routes import router as executive_report_router
+app.include_router(executive_report_router, prefix='/api')
+from backend.api.workflow_routes import router as workflow_router
+app.include_router(workflow_router, prefix='/api')
+
+
+@app.get('/api/alerts/recent')
+def recent_alerts() -> dict[str, Any]:
+    return {'data': AlertService.get_recent_alerts()}
+
+
+# Router-level protection (simple global dependency via app middleware)
+@app.middleware('http')
+async def auth_middleware(request: Request, call_next):
+
+    # allow health and auth/google
+    path = request.url.path
+    if path in ['/api/health', '/api/auth/google', '/api/auth/logout']:
+        return await call_next(request)
+    if path.startswith('/api/auth/me'):
+        # will be handled by dependency in route wiring if needed
+        return await call_next(request)
+    if path.startswith('/api'):
+        token = request.cookies.get(JWT_COOKIE_NAME)
+        if not token:
+            from fastapi.responses import JSONResponse
+            return JSONResponse(status_code=401, content={'detail': 'Not authenticated'})
+        try:
+            from backend.auth.jwt_service import decode_access_token
+            decode_access_token(token)
+        except Exception:
+            from fastapi.responses import JSONResponse
+            return JSONResponse(status_code=401, content={'detail': 'Invalid token'})
+
+    return await call_next(request)
+
+
 def envelope(items: list[Any], limit: int, offset: int) -> dict[str, Any]:
     return {'data': items, 'meta': {'total': len(items), 'limit': limit, 'offset': offset}}
 
@@ -65,6 +120,13 @@ def dashboard() -> dict[str, Any]:
         'latest_market_events': [item['title'] for item in news[:3]],
         'regulatory_updates': updates,
     }
+
+
+
+
+@app.get('/api/health')
+def health() -> dict[str, str]:
+    return {'status': 'ok'}
 
 
 @app.get('/api/risks')
@@ -117,56 +179,6 @@ def query(payload: dict[str, Any]) -> dict[str, Any]:
         {'title': 'Competitor News', 'score': 0.82},
     ]
     return {'question': question, 'answer': answer, 'sources': sources}
-
-
-@app.get('/api/health')
-def health() -> dict[str, str]:
-    return {'status': 'ok'}
-
-
-# include RAG routes
-from backend.api.rag_routes import router as rag_router
-# Public routes
-app.include_router(auth_router, prefix='/api')
-
-# Router-level protection (simple global dependency via app middleware)
-@app.middleware('http')
-async def auth_middleware(request: Request, call_next):
-
-    # allow health and auth/google
-    path = request.url.path
-    if path in ['/api/health', '/api/auth/google', '/api/auth/logout']:
-        return await call_next(request)
-    if path.startswith('/api/auth/me'):
-        # will be handled by dependency in route wiring if needed
-        return await call_next(request)
-    if path.startswith('/api'):
-        token = request.cookies.get(JWT_COOKIE_NAME)
-        if not token:
-            from fastapi.responses import JSONResponse
-            return JSONResponse(status_code=401, content={'detail': 'Not authenticated'})
-        try:
-            from backend.auth.jwt_service import decode_access_token
-            decode_access_token(token)
-        except Exception:
-            from fastapi.responses import JSONResponse
-            return JSONResponse(status_code=401, content={'detail': 'Invalid token'})
-
-    return await call_next(request)
-
-# Protected intelligence routes
-app.include_router(rag_router, prefix='/api')
-app.include_router(regulatory_router, prefix='/api')
-app.include_router(competitor_router, prefix='/api')
-app.include_router(news_router, prefix='/api')
-app.include_router(sentiment_router, prefix='/api')
-app.include_router(trend_router, prefix='/api')
-app.include_router(risk_router, prefix='/api')
-from backend.api.executive_report_routes import router as executive_report_router
-app.include_router(executive_report_router, prefix='/api')
-from backend.api.workflow_routes import router as workflow_router
-app.include_router(workflow_router, prefix='/api')
-
 
 
 @app.post('/api/scrape/playstore')

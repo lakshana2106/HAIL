@@ -57,106 +57,50 @@ def _confidence_from_signals(signals: Sequence[Dict[str, Any]]) -> float:
     return round(min(conf, 1.0), 4)
 
 
-def _severity_and_score_from_confidence(confidence: float) -> Tuple[str, int]:
-    # confidence 0..1 -> severity
-    if confidence >= 0.85:
-        return 'Critical', 95
-    if confidence >= 0.70:
-        return 'High', 80
-    if confidence >= 0.45:
-        return 'Medium', 55
-    return 'Low', 25
-
-
-RISK_CATEGORIES = [
-    'Compliance Risk',
-    'Market Risk',
-    'Competitive Risk',
-    'Customer Risk',
-    'Fraud Risk',
-    'Operational Risk',
-    'Reputation Risk',
-]
-
-
-def _detect_risk_types(signals: Sequence[Dict[str, Any]]) -> List[str]:
-    text = ' '.join([s.get('signal_text', '') for s in signals]).lower()
-
-    hits: List[str] = []
-
-    if any(k in text for k in ['aml', 'kyc', 'rbi', 'compliance', 'circular', 'regulation', 'sanction', 'violation']):
-        hits.append('Compliance Risk')
-    if any(k in text for k in ['market', 'liquidity', 'volatility', 'rate', 'inflation', 'decline']):
-        hits.append('Market Risk')
-    if any(k in text for k in ['competitor', 'pricing', 'launch', 'expansion', 'product', 'aggressive']):
-        hits.append('Competitive Risk')
-    if any(k in text for k in ['customer', 'complaint', 'review', 'downgrade', 'trust', 'negative']):
-        hits.append('Customer Risk')
-    if any(k in text for k in ['fraud', 'phishing', 'breach', 'breach', 'cyber', 'scam', 'security incident']):
-        hits.append('Fraud Risk')
-    if any(k in text for k in ['outage', 'system', 'operational', 'bug', 'incident', 'service disruption']):
-        hits.append('Operational Risk')
-    if any(k in text for k in ['reputation', 'scandal', 'blacklist', 'regulator outrage', 'public backlash']):
-        hits.append('Reputation Risk')
-
-    # fallback: always output at least one category
-    return hits[:3] if hits else ['Market Risk']
-
-
-async def analyze_risk_with_gemini(
-    risk_type: str,
-    signals: Sequence[Dict[str, Any]],
-) -> Dict[str, Any]:
-    sample = '\n'.join([
-        f"- [{s.get('source_type')}/{s.get('source_id')}] {str(s.get('signal_text'))[:220]}"
-        for s in signals[:12]
-    ])
-
-    prompt = f"""
-You are an AI Risk Intelligence analyst for the Banking & FinTech market.
-
-Risk Type: {risk_type}
-
-Supporting Signals (banking/fintech intelligence):
-{sample}
-
-Return ONLY a JSON object with keys:
-{{
-  "risk_type": "{risk_type}",
-  "summary": "...",
-  "impact_assessment": "...",
-  "affected_areas": ["..."],
-  "recommendations": ["..."],
-  "priority": "Low|Medium|High|Critical"
-}}
-
-No markdown. No explanation. JSON only.
-"""
-
-    try:
-        raw = _call_gemini(prompt)
-        parsed = _extract_first_json(raw)
-        if parsed:
-            return parsed
-    except Exception as exc:
-        logger.warning('Gemini risk analysis failed: %s', exc)
-
-    # Heuristic fallback
-    affected = ['Compliance', 'Operations', 'Customer Experience']
-    recs = [
-        'Perform immediate root-cause analysis and risk mapping to impacted systems/workflows',
-        'Escalate to compliance/risk committee with mitigation plan and target dates',
-        'Enhance monitoring/controls and communicate transparently with stakeholders',
-    ]
-
-    return {
-        'risk_type': risk_type,
-        'summary': f'{risk_type} indicators detected across recent banking & fintech signals.',
-        'impact_assessment': 'Potential impacts include regulatory scrutiny, financial loss, customer churn, and operational disruption depending on the category.',
-        'affected_areas': affected,
-        'recommendations': recs,
-        'priority': 'High',
+def calculate_weighted_risk_score(signals: Sequence[Dict[str, Any]]) -> int:
+    """Calculates a deterministic risk score based on source weights:
+    40% Regulatory, 20% Sentiment, 20% Competitor, 20% Market.
+    """
+    if not signals:
+        return 0
+    
+    weights = {
+        'regulatory': 0.4,
+        'sentiment': 0.2,
+        'competitor': 0.2,
+        'news': 0.1,  # mapping 'news' as part of market/news context
+        'trend': 0.1,
     }
+    
+    source_scores: Dict[str, List[float]] = {}
+    for s in signals:
+        st = s.get('source_type', 'market').lower()
+        if st not in source_scores:
+            source_scores[st] = []
+        source_scores[st].append(float(s.get('signal_weight') or 0.5))
+        
+    final_score = 0.0
+    for src, weight in weights.items():
+        if src in source_scores:
+            avg_src_score = sum(source_scores[src]) / len(source_scores[src])
+            final_score += avg_src_score * weight * 100
+        else:
+            # If a source is missing, we redistribute or just keep it at 0
+            pass
+            
+    # Normalize if some sources are missing to keep scale 0-100 relative to available signals
+    present_weight = sum(w for src, w in weights.items() if src in source_scores)
+    if present_weight > 0:
+        final_score = (final_score / (present_weight * 100)) * 100
+        
+    return int(min(max(final_score, 0), 100))
+
+
+def get_severity_from_score(score: int) -> str:
+    if score >= 85: return 'Critical'
+    if score >= 70: return 'High'
+    if score >= 40: return 'Medium'
+    return 'Low'
 
 
 async def detect_and_build_alerts(
@@ -171,13 +115,12 @@ async def detect_and_build_alerts(
     if top_risk_types:
         detected_types = detected_types[:top_risk_types]
 
-    # Group signals by category heuristics via presence in text
-    full_text = ' '.join([s.get('signal_text', '') for s in signals]).lower()
-
     alerts: List[RiskAlert] = []
 
+    # Calculate global weighted score for the dashboard
+    global_score = calculate_weighted_risk_score(signals)
+
     for risk_type in detected_types:
-        # select a subset of signals relevant to the category
         cat_keywords = {
             'Compliance Risk': ['aml', 'kyc', 'compliance', 'rbi', 'regulation', 'circular'],
             'Market Risk': ['market', 'liquidity', 'volatility', 'rate', 'decline'],
@@ -192,23 +135,21 @@ async def detect_and_build_alerts(
         if not selected:
             selected = list(signals)[:10]
 
-        confidence = _confidence_from_signals(selected)
-        severity, score = _severity_and_score_from_confidence(confidence)
+        # Use weighted score for the specific category as well
+        score = calculate_weighted_risk_score(selected)
+        severity = get_severity_from_score(score)
 
         gemini_payload = await analyze_risk_with_gemini(risk_type, selected)
-
-        # map Gemini priority to severity/score
-        priority = (gemini_payload.get('priority') or '').strip().title()
-        if priority in SEVERITY_MAP:
-            severity, score = SEVERITY_MAP[priority]
 
         title = (gemini_payload.get('summary') or risk_type)[:512]
         description = gemini_payload.get('impact_assessment')
         recommendations = gemini_payload.get('recommendations')
-        affected_areas = gemini_payload.get('affected_areas')
-
-        recommendations_json = recommendations or []
-        impact_assessment = description or ''
+        
+        # Merge manual weights with Gemini priorities if they differ significantly
+        g_priority = (gemini_payload.get('priority') or '').strip().title()
+        if g_priority == 'Critical' and severity != 'Critical':
+            severity = 'Critical'
+            score = max(score, 90)
 
         alert = RiskAlert(
             risk_type=risk_type,
@@ -216,10 +157,10 @@ async def detect_and_build_alerts(
             risk_score=int(score),
             title=title if title else risk_type,
             description=description[:20000] if isinstance(description, str) else None,
-            impact_assessment=impact_assessment,
-            recommendations=recommendations_json,
+            impact_assessment=description or '',
+            recommendations=recommendations or [],
             status='open',
-            confidence_score=confidence,
+            confidence_score=_confidence_from_signals(selected),
             created_at=datetime.utcnow(),
         )
         db.add(alert)

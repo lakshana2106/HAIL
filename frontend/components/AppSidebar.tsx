@@ -9,15 +9,12 @@ type NavItem = { label: string; href: string };
 
 const navItems: NavItem[] = [
   { label: 'Dashboard', href: '/dashboard' },
-  { label: 'Competitors', href: '/competitors' },
-  { label: 'News', href: '/news' },
-  { label: 'Sentiment', href: '/sentiment' },
-  { label: 'Regulations', href: '/regulations' },
-  { label: 'Trends', href: '/trends' },
-  { label: 'Risks', href: '/risks' },
+  { label: 'Copilot', href: '/copilot' },
+  { label: 'Intelligence Feed', href: '/intelligence' },
+  { label: 'Risk Center', href: '/risks' },
+  { label: 'Forecast Center', href: '/forecast' },
+  { label: 'Approvals', href: '/approvals' },
   { label: 'Reports', href: '/reports' },
-  { label: 'Workflows', href: '/workflows' },
-  { label: 'Chat', href: '/chat' },
 ];
 
 function cx(...classes: Array<string | false | undefined | null>) {

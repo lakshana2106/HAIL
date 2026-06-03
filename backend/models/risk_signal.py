@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import Column, DateTime, Float, String, Text
-from sqlalchemy.dialects.postgresql import UUID as PG_UUID, JSONB
+from sqlalchemy import JSON as JSONB, String as PG_UUID
 
 from backend.models.document import Base
 
@@ -12,7 +12,7 @@ from backend.models.document import Base
 class RiskSignal(Base):
     __tablename__ = 'risk_signals'
 
-    id = Column(PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id = Column(PG_UUID(36), primary_key=True, default=uuid.uuid4)
 
     # Requested columns
     source_type = Column(String(64), nullable=False)  # regulatory | news | competitor | sentiment | trend

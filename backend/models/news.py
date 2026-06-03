@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 from sqlalchemy import Column, String, DateTime, Text, Float, ForeignKey, Index
-from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy import JSON as JSONB, String as UUID
 from sqlalchemy.orm import relationship
 
 from backend.models.document import Base
@@ -18,7 +18,7 @@ class NewsArticle(Base):
         {'extend_existing': True},
     )
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id = Column(String(36), primary_key=True, default=uuid.uuid4)
     title = Column(String(1024), nullable=False)
     source = Column(String(256), nullable=True)
     url = Column(String(2048), nullable=True)
@@ -41,8 +41,8 @@ class NewsEntity(Base):
         Index('ix_entity_name', 'entity_name'),
     )
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    article_id = Column(UUID(as_uuid=True), ForeignKey('news_articles.id', ondelete='CASCADE'), nullable=False)
+    id = Column(String(36), primary_key=True, default=uuid.uuid4)
+    article_id = Column(String(36), ForeignKey('news_articles.id', ondelete='CASCADE'), nullable=False)
     entity_name = Column(String(256), nullable=False)
     entity_type = Column(String(64), nullable=False)          # Bank | FinTech | Product | Technology | Regulation | Organization
 
@@ -56,8 +56,8 @@ class NewsEvent(Base):
         Index('ix_news_event_type', 'event_type'),
     )
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    article_id = Column(UUID(as_uuid=True), ForeignKey('news_articles.id', ondelete='CASCADE'), nullable=False)
+    id = Column(String(36), primary_key=True, default=uuid.uuid4)
+    article_id = Column(String(36), ForeignKey('news_articles.id', ondelete='CASCADE'), nullable=False)
     event_type = Column(String(128), nullable=False)          # Product Launch | Partnership | Acquisition | Funding Round | Regulation | Security Incident | Market Expansion
     title = Column(String(1024), nullable=False)
     summary = Column(Text, nullable=True)

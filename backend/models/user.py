@@ -12,7 +12,7 @@ from backend.models.document import Base
 class User(Base):
     __tablename__ = 'users'
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id = Column(String(36), primary_key=True, default=uuid.uuid4)
 
     # Existing schema.sql columns (do not remove)
     name = Column(String(120), nullable=False)

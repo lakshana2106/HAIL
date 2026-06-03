@@ -7,7 +7,7 @@ Create Date: 2026-06-02
 
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy import JSON as JSONB, String as UUID
 
 revision = '0008_executive_report_intelligence'
 down_revision = '0007_risk_intelligence_tables'
@@ -18,7 +18,7 @@ depends_on = None
 def upgrade():
     op.create_table(
         'executive_reports',
-        sa.Column('id', UUID(as_uuid=True), primary_key=True),
+        sa.Column('id', sa.String(36), primary_key=True),
         sa.Column('title', sa.String(length=200), nullable=False),
         sa.Column('report_type', sa.String(length=80), nullable=False, server_default='Executive'),
         sa.Column('executive_summary', sa.Text(), nullable=True),
@@ -28,8 +28,8 @@ def upgrade():
         sa.Column('regulatory_analysis', sa.Text(), nullable=True),
         sa.Column('trend_analysis', sa.Text(), nullable=True),
         sa.Column('risk_analysis', sa.Text(), nullable=True),
-        sa.Column('opportunities', JSONB(), nullable=False, server_default=sa.text("'[]'::jsonb")),
-        sa.Column('recommendations', JSONB(), nullable=False, server_default=sa.text("'[]'::jsonb")),
+        sa.Column('opportunities', JSONB(), nullable=False, server_default=sa.text("'[]'")),
+        sa.Column('recommendations', JSONB(), nullable=False, server_default=sa.text("'[]'")),
         sa.Column('generated_at', sa.DateTime(), nullable=False, server_default=sa.func.now()),
     )
 

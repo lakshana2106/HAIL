@@ -10,7 +10,7 @@ from backend.models.executive_report import ExecutiveReport
 from backend.models.competitor import Competitor, CompetitorEvent
 from backend.models.news import NewsEvent, NewsArticle
 from backend.models.sentiment import SentimentInsight, ReviewSentiment
-from backend.models.document import RegulatoryUpdate
+from backend.models.regulatory import RegulatoryUpdate
 from backend.models.trend import MarketTrend
 from backend.models.risk_alert import RiskAlert
 
